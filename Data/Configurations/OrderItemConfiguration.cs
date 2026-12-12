@@ -1,0 +1,42 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using StoreFront.API.Models;
+
+namespace StoreFront.API.Data.Configurations;
+
+public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
+{
+    public void Configure(EntityTypeBuilder<OrderItem> builder)
+    {
+        builder.HasKey(oi => oi.OrderItemId);
+
+        builder.Property(oi => oi.ProductName)
+            .IsRequired()
+            .HasMaxLength(150);
+
+        builder.Property(oi => oi.ProductSku)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        builder.Property(oi => oi.UnitPrice)
+            .HasPrecision(18, 2);
+
+        builder.Property(oi => oi.Quantity)
+            .IsRequired();
+
+        builder.Property(oi => oi.LineTotal)
+            .HasPrecision(18, 2);
+
+        builder.HasIndex(oi => oi.OrderId);
+
+        builder.HasOne(oi => oi.Order)
+            .WithMany(o => o.Items)
+            .HasForeignKey(oi => oi.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(oi => oi.Product)
+            .WithMany()
+            .HasForeignKey(oi => oi.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
