@@ -1,0 +1,144 @@
+@baseUrl = http://localhost:5007
+@accessToken = paste-jwt-here
+@refreshToken = paste-refresh-token-here
+@categoryId = d48a123a-335c-4076-b565-5870a360cab6
+@productId = 7b1debbd-c05b-4502-9981-5d6f60c5e48c
+@orderId = 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+### Health check
+GET {{baseUrl}}/health
+
+### Register customer
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Rafiq Hasan",
+  "email": "rafiq@example.com",
+  "password": "TestPassword@2026"
+}
+
+### Sign in
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "rafiq@example.com",
+  "password": "TestPassword@2026"
+}
+
+### Refresh token
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Current user profile
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Logout
+POST {{baseUrl}}/api/v1/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### List categories
+GET {{baseUrl}}/api/v1/categories?PageNumber=1&PageSize=6&SortOrder=NameAsc
+
+### Create category (Admin)
+POST {{baseUrl}}/api/v1/categories
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Accessories",
+  "description": "Keyboards, mice, USB hubs, and desk accessories"
+}
+
+### List products
+GET {{baseUrl}}/api/v1/products?PageNumber=1&PageSize=10&InStock=true&MinPrice=10&MaxPrice=2000&SortOrder=PriceAsc
+
+### Create product (Admin)
+POST {{baseUrl}}/api/v1/products
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Keychron K2 Mechanical Keyboard",
+  "description": "Compact 75% wireless mechanical keyboard with brown tactile switches",
+  "sku": "ACC-KBD-K2",
+  "price": 89.99,
+  "stockQuantity": 20,
+  "imageUrl": "https://images.example.com/keychron-k2.jpg",
+  "isActive": true,
+  "categoryId": "{{categoryId}}"
+}
+
+### Update product stock (Admin)
+PATCH {{baseUrl}}/api/v1/products/{{productId}}/stock
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "stockQuantity": 15
+}
+
+### Get cart
+GET {{baseUrl}}/api/v1/cart
+Authorization: Bearer {{accessToken}}
+
+### Add item to cart
+POST {{baseUrl}}/api/v1/cart/items
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "quantity": 2
+}
+
+### Update cart item quantity
+PUT {{baseUrl}}/api/v1/cart/items/{{productId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "quantity": 3
+}
+
+### Checkout
+POST {{baseUrl}}/api/v1/orders/checkout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "shippingAddress": "House 12, Road 7, Dhanmondi, Dhaka 1209",
+  "notes": "Call before delivery"
+}
+
+### My orders
+GET {{baseUrl}}/api/v1/orders/my?PageNumber=1&PageSize=10
+Authorization: Bearer {{accessToken}}
+
+### Order detail
+GET {{baseUrl}}/api/v1/orders/{{orderId}}
+Authorization: Bearer {{accessToken}}
+
+### Cancel order
+POST {{baseUrl}}/api/v1/orders/{{orderId}}/cancel
+Authorization: Bearer {{accessToken}}
+
+### Update order status (Admin)
+PATCH {{baseUrl}}/api/v1/orders/{{orderId}}/status
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "Paid"
+}
